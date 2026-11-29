@@ -1,0 +1,17 @@
+Settings,CV F1 (mean),CV F1 (std),Rank
+"class_weight=balanced, max_depth=None, min_samples_leaf=10",0.6359364723164254,0.014530557072041164,1
+"class_weight=balanced, max_depth=10, min_samples_leaf=10",0.6344341263405617,0.013746557919908451,2
+"class_weight=balanced, max_depth=None, min_samples_leaf=20",0.631562467715012,0.01692556064378002,3
+"class_weight=balanced, max_depth=10, min_samples_leaf=20",0.6315456027954368,0.015399539089647552,4
+"class_weight=balanced, max_depth=10, min_samples_leaf=5",0.6314038705923595,0.011272545831487466,5
+"class_weight=balanced, max_depth=10, min_samples_leaf=1",0.6304333244341406,0.016927027713048555,6
+"class_weight=balanced, max_depth=None, min_samples_leaf=5",0.6282475949084178,0.014801296174018303,7
+"class_weight=balanced, max_depth=None, min_samples_leaf=1",0.6040530894483461,0.023348920985907077,8
+"class_weight=None, max_depth=10, min_samples_leaf=1",0.583498932799147,0.023110112589381906,9
+"class_weight=None, max_depth=10, min_samples_leaf=5",0.57935803695358,0.024852506938480387,10
+"class_weight=None, max_depth=None, min_samples_leaf=5",0.5736691190145484,0.01720490490001502,11
+"class_weight=None, max_depth=None, min_samples_leaf=10",0.5719910990784364,0.016081630026031666,12
+"class_weight=None, max_depth=10, min_samples_leaf=10",0.570044098398918,0.008232155312248555,13
+"class_weight=None, max_depth=10, min_samples_leaf=20",0.5613514536572038,0.008884055048289367,14
+"class_weight=None, max_depth=None, min_samples_leaf=20",0.5597173073904308,0.009665300160287925,15
+"class_weight=None, max_depth=None, min_samples_leaf=1",0.5440869297547779,0.02114395215386754,16

@@ -1,0 +1,5 @@
+Model,Accuracy,Precision,Recall,F1,ROC-AUC,TN,FP,FN,TP
+Decision Tree (baseline),0.7161,0.4663,0.4813,0.4737,0.6414,829,206,194,180
+Random Forest (default),0.7842,0.6174,0.492,0.5476,0.82,921,114,190,184
+Random Forest (tuned),0.7551,0.5257,0.7941,0.6326,0.8449,767,268,77,297
+Random Forest (tuned + engineered features),0.7601,0.5324,0.7914,0.6366,0.8433,775,260,78,296

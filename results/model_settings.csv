@@ -1,0 +1,8 @@
+,Decision Tree (baseline),Random Forest (default),Random Forest (tuned),Random Forest (tuned + engineered features)
+Number of trees,1,200,200,200
+Maximum depth,,,,
+Minimum samples per leaf,1,1,10,10
+Class weighting,,,balanced,balanced
+Features considered per split,All,sqrt,sqrt,sqrt
+Engineered features,No,No,No,Yes
+Fitted depth (deepest tree),22,28,19,19

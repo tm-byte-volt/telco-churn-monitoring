@@ -1,0 +1,6 @@
+Model,Accuracy,Precision,Recall,F1,ROC-AUC,TN,FP,FN,TP
+Original (no retraining),0.7057,0.5421,0.6304,0.5829,0.7962,141,49,34,58
+"Retrained, recent weight 1",0.7057,0.5421,0.6304,0.5829,0.8145,141,49,34,58
+"Retrained, recent weight 3",0.734,0.5739,0.7174,0.6377,0.8295,141,49,26,66
+"Retrained, recent weight 5",0.7589,0.6053,0.75,0.6699,0.8378,145,45,23,69
+"Retrained, recent weight 10",0.773,0.6207,0.7826,0.6923,0.8525,146,44,20,72
