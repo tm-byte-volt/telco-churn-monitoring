@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# The monitored model and reference stats are committed so the hosted dashboard
+# opens instantly. The retrained model is rebuilt when week 12 is logged.
+models/retrained_model.joblib
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
