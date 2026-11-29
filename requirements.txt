@@ -1,4 +1,10 @@
-pandas>=2.2,<3
-numpy>=1.26,<3
-scikit-learn>=1.6,<2
-jupyter>=1.0,<2
+# scikit-learn is pinned exactly: Random Forest results with class weighting
+# changed between 1.8 and 1.9, so other versions will not reproduce the report.
+scikit-learn==1.9.1
+pandas>=2.2
+numpy>=1.26
+joblib>=1.4
+matplotlib>=3.8
+streamlit>=1.40
+altair>=5
+# To open the notebooks in notebooks/, also run: pip install jupyter
