@@ -106,8 +106,14 @@ The full tables are in `results/`.
 - **The recent-data weight (5×) was chosen after looking at week 12.** `results/retraining_weight_sensitivity.csv` reports weights 1, 3, 5 and 10 for transparency.
 - **Results depend on the scikit-learn version.** Use the pinned 1.9.1. The baseline notebook in `notebooks/` was run on 1.8.0, so its stored outputs differ slightly from the master file.
 - **Decision Trees and Random Forests do not learn automatically.** The model only changes when it is retrained.
+
 ## AI Tool Usage Disclosure
 
-| Tool Used | Purpose | Section/Component Applied To | Team Member |
-| --- | --- | --- | --- |
-| Claude (Anthropic) | Explained course concepts and error messages, reviewed drafts for accuracy and grammar, and assisted with code scaffolding and draft wording. All code and text were reviewed, edited, and verified by the team, and all results come from the team's own runs. | Code and final report | All members |
+Claude (Anthropic) was used in the permitted capacities listed in the course AI policy. All code and text were reviewed, edited, and verified by the team, and all results come from the team's own runs.
+
+| Area | How AI was used |
+|---|---|
+| Course concepts | Explained concepts such as one-hot encoding, random forests, and prediction logging, and helped interpret error messages. |
+| Code | Assisted with scaffold code for batch scoring and prediction logging (`notebooks/prediction_logging.ipynb`), which the team ran, modified, and can explain. |
+| Setup | Guidance on installing dependencies, running notebooks in VS Code, and using Git. |
+| Final report | Reviewed drafts for accuracy, consistency with the code, and grammar, and assisted with draft wording. |
