@@ -1,64 +1,108 @@
-# Telco Customer Churn — Model Monitoring Project
+# Live Customer Churn Model Monitoring Dashboard
 
-Course group project: classify customer churn using the [Telco Customer Churn dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn) and build toward a simulated live monitoring dashboard.
+**BUS 445 – Advanced Business Analytics · Group 5**
+Humzah Syedzaidi, Sadat Tarique, Sam Biblow, Abel Maldonado
 
-## Current milestone: working baseline
+This project trains churn classifiers on the [Telco Customer Churn dataset](https://www.kaggle.com/datasets/blastchar/telco-customer-churn), then simulates the model running in production. New customers arrive in weekly batches. Every prediction is logged, input and prediction drift are tracked, and a Streamlit dashboard flags when the model should be retrained. Two kinds of drift are simulated to test the monitoring:
 
-- **Baseline:** Decision Tree classifier
-- **Comparison:** Random Forest classifier (200 trees)
-- **Data split:** stratified 80% training / 20% held-out test, `random_state=42`
-- **Preprocessing:** convert `TotalCharges` to numeric; set 11 blank entries with zero tenure to zero; exclude `customerID` from modeling; encode categorical features with a training-fitted `OneHotEncoder` in a scikit-learn pipeline
-- **Primary metrics:** recall and F1-score for churn (`Churn=1`)
-- **Supporting metrics:** ROC-AUC, precision and accuracy
+- **Input drift (weeks 6–8):** monthly charges rise 10/20/30%, and 15/30/45% of one- and two-year customers switch to month-to-month. Outcomes are unchanged.
+- **Concept drift (weeks 9–12):** a new churn rule the model never learned. One-year-contract customers with above-median monthly charges who stayed are relabeled as churned (1/3, 2/3, then all of them).
 
-### Baseline results (held-out test set)
-
-| Metric | Decision Tree | Random Forest |
-| --- | ---: | ---: |
-| Accuracy | 0.7168 | 0.7850 |
-| Precision (churn) | 0.4675 | 0.6203 |
-| Recall (churn) | 0.4813 | 0.4893 |
-| F1-score (churn) | 0.4743 | 0.5471 |
-| ROC-AUC | 0.6414 | 0.8200 |
-
-The majority-class (always predict no churn) accuracy is 0.7346. These reported metrics are from the team's executed baseline notebook, not from the monitoring dashboard. Scores could differ if dependencies or model settings change.
+After the retraining flag fires, the model is refit and both versions score week 12.
 
 ## Repository structure
 
 ```text
 telco-churn-monitoring/
-├── README.md                       # Project overview and actual baseline results
-├── requirements.txt                # Python dependencies
-├── .gitignore                      # Ignore downloaded datasets and local files
+├── README.md                    # This file: overview, structure, how to run
+├── requirements.txt             # Python dependencies (scikit-learn pinned)
+├── .gitignore                   # Ignores caches, virtual envs and the retrained model
+├── churn_monitoring.py          # MASTER FILE: cleaning, split, models, stream, logging, flags, figures
+├── app.py                       # Streamlit monitoring dashboard
 ├── data/
-│   └── README.md                   # Kaggle source and download instructions
+│   ├── README.md                # Data source, download steps and data dictionary
+│   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
+├── logs/
+│   ├── prediction_log.csv       # One row per scored customer per batch
+│   └── batch_summary.csv        # One row per batch: inputs, predictions, metrics, PSI, flags
+├── results/
+│   ├── model_comparison.csv     # Test-set metrics for all four configurations
+│   ├── model_settings.csv       # Hyperparameters per configuration
+│   ├── rf_tuning_cv_results.csv # 5-fold CV grid search results (training set only)
+│   ├── monitoring_results.csv   # Copy of the batch summary used in the report
+│   ├── retraining_weight_sensitivity.csv
+│   ├── fairness_by_group.csv    # Monitored-model metrics by gender, senior status, partner, dependents
+│   ├── feature_importance.csv
+│   └── figures/                 # fig1–fig4, used in the final report
+├── models/
+│   ├── monitored_model.joblib   # Tuned Random Forest used by the dashboard
+│   └── reference_stats.json     # Training reference values for drift checks
 └── notebooks/
-    └── baseline_model.ipynb       # Baseline training and evaluation
+    ├── baseline_model.ipynb     # Original Decision Tree vs Random Forest baseline (proposal stage)
+    └── prediction_logging.ipynb # First version of batch logging (superseded by churn_monitoring.py)
 ```
 
-## How to run locally
+## How to run
 
-1. Clone or download this repository.
-2. Download the dataset, following [data/README.md](data/README.md).
-3. From the repository root, create a virtual environment and install dependencies:
+Requires Python 3.10 or newer.
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
-   jupyter notebook notebooks/baseline_model.ipynb
-   ```
+```bash
+git clone https://github.com/tm-byte-volt/telco-churn-monitoring.git
+cd telco-churn-monitoring
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 
-4. In the notebook, choose **Run All**. The existing stored outputs show the original executed metrics.
+python churn_monitoring.py all     # train, reset logs, stream all 12 weeks, save results and figures (~2 min)
+streamlit run app.py               # open the dashboard at http://localhost:8501
+```
 
-## Google Colab
+Other commands: `train`, `reset`, `next` (log one batch), `stream` (log the rest) and `figures`.
 
-Upload `notebooks/baseline_model.ipynb` to [Google Colab](https://colab.research.google.com/), then upload `WA_Fn-UseC_-Telco-Customer-Churn.csv` using the Colab Files panel. Select **Runtime → Run all**. Colab normally includes the core ML dependencies. Uploaded files may need to be uploaded again after a runtime reset.
+To open the notebooks, also run `pip install jupyter`.
 
-## Evaluation choices
+**Live demo:** click **Reset logs** in the dashboard sidebar, then **Log next batch** once per week. The charts, status cards and flags update on each click without restarting the app.
 
-Recall is a primary metric because missed churners represent lost chances to intervene. F1-score balances recall against wasted retention outreach to customers who would stay. ROC-AUC measures discrimination across thresholds, while accuracy alone is misleading with an approximately 26.54% churn rate.
+## Hosted dashboard
 
-## Project scope and next steps
+The dashboard is deployed on Streamlit Community Cloud from this repository's `main` branch (entry point `app.py`). The hosted app shares one set of logs between all visitors, and the logs reset to the committed version whenever the app restarts.
 
-The baseline uses a static sample, not a true incoming stream. Planned later work: simulate input batches, log predictions, track input and prediction-distribution changes, and display performance in Streamlit. Any relabeling-based concept drift demonstration will be identified as synthetic. Decision Trees and Random Forests do not update automatically after training.
+## Method summary
+
+| Step | Choice |
+|---|---|
+| Cleaning | `TotalCharges` to numeric; 11 blanks (all tenure = 0) set to 0; `SeniorCitizen` recoded to No/Yes; `customerID` excluded from inputs |
+| Split | Stratified 80/20 train/test, `random_state=42` (5,634 / 1,409 customers) |
+| Preprocessing | Median imputer for numeric columns and one-hot encoder for categorical columns, fitted on training data inside a scikit-learn `Pipeline` |
+| Models | Decision Tree baseline; Random Forest (200 trees) default; Random Forest tuned with 5-fold CV on the training set (class weighting, minimum leaf size, maximum depth; scored by F1); tuned Random Forest plus two engineered features |
+| Monitored model | Tuned Random Forest (`class_weight="balanced"`, `min_samples_leaf=10`) |
+| Stream | Weeks 1–5: the 1,409 test customers in five batches. Weeks 6–12: 282-customer synthetic drift batches drawn from the same held-out customers |
+| Drift signals | PSI on monthly charges, tenure and churn probability; month-to-month share; predicted churn rate |
+| Retraining flag | Pooled 3-batch rolling recall more than 10 points below the test recall |
+| Retraining | Refit on training data plus labeled weeks 9–11, with the new rows weighted 5× |
+
+## Results (held-out test set, 1,409 customers)
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| Decision Tree (baseline) | 0.716 | 0.466 | 0.481 | 0.474 | 0.641 |
+| Random Forest (default) | 0.784 | 0.617 | 0.492 | 0.548 | 0.820 |
+| **Random Forest (tuned)** | 0.755 | 0.526 | **0.794** | **0.633** | **0.845** |
+| Random Forest (tuned + engineered features) | 0.760 | 0.532 | 0.791 | 0.637 | 0.843 |
+
+The tuned Random Forest meets the proposal targets (F1 ≥ 0.60, ROC-AUC ≥ 0.80). Monitoring results:
+
+- **Input drift** was flagged in weeks 6–8, with monthly-charge PSI between 0.84 and 1.47.
+- **Retraining** was flagged at week 11, when rolling recall fell to 0.672, below the 0.694 threshold.
+- **The retrained model** raised week-12 recall from 0.630 to 0.750.
+
+The full tables are in `results/`.
+
+## Limitations
+
+- **The stream reuses the test set.** The project keeps the 80/20 split, so the held-out 20% is used for the model comparison and again as the simulated stream. It is not a separate partition the model has never been evaluated on.
+- **The drift is synthetic.** Weeks 6–12 are modified copies of held-out customers. The concept-drift rule is invented to test the dashboard, not observed churn behavior.
+- **Outcomes arrive instantly.** Real churn labels arrive weeks later. The input and prediction drift views are the signals available before then.
+- **The recent-data weight (5×) was chosen after looking at week 12.** `results/retraining_weight_sensitivity.csv` reports weights 1, 3, 5 and 10 for transparency.
+- **Results depend on the scikit-learn version.** Use the pinned 1.9.1. The baseline notebook in `notebooks/` was run on 1.8.0, so its stored outputs differ slightly from the master file.
+- **Decision Trees and Random Forests do not learn automatically.** The model only changes when it is retrained.
