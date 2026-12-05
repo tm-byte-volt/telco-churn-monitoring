@@ -24,6 +24,7 @@ telco-churn-monitoring/
 │   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
 ├── logs/
 │   ├── prediction_log.csv       # One row per scored customer per batch
+│   ├── live_demo.ipynb          # Step-by-step live demo with charts
 │   └── batch_summary.csv        # One row per batch: inputs, predictions, metrics, PSI, flags
 ├── results/
 │   ├── model_comparison.csv     # Test-set metrics for all four configurations
@@ -33,18 +34,19 @@ telco-churn-monitoring/
 │   ├── retraining_weight_sensitivity.csv
 │   ├── fairness_by_group.csv    # Monitored-model metrics by gender, senior status, partner, dependents
 │   ├── feature_importance.csv
-│   └── figures/                 # fig1–fig4, used in the final report
+│   └── figures/                 # fig0–fig4 and the diagram script, used in the final report
 ├── models/
 │   ├── monitored_model.joblib   # Tuned Random Forest used by the dashboard
 │   └── reference_stats.json     # Training reference values for drift checks
 └── notebooks/
     ├── baseline_model.ipynb     # Original Decision Tree vs Random Forest baseline (proposal stage)
-    └── prediction_logging.ipynb # First version of batch logging (superseded by churn_monitoring.py)
+    ├── prediction_logging.ipynb # First version of batch logging (superseded by churn_monitoring.py)
+    └── live_demo.ipynb          # Step-by-step live demo with charts
 ```
 
 ## How to run
 
-Requires Python 3.10 or newer.
+Requires Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/tm-byte-volt/telco-churn-monitoring.git
@@ -65,7 +67,7 @@ To open the notebooks, also run `pip install jupyter`.
 
 ## Hosted dashboard
 
-The dashboard is deployed on Streamlit Community Cloud from this repository's `main` branch (entry point `app.py`). The hosted app shares one set of logs between all visitors, and the logs reset to the committed version whenever the app restarts.
+The dashboard is deployed on Streamlit Community Cloud from this repository's `main` branch (entry point `app.py`). The hosted app shares one set of logs between all visitors, and the logs reset to the committed version whenever the app restarts. The live dashboard can be accessed here, but it may take time to wake back up depending on usage rates: [Streamlit Dashboard](https://telco-churn-monitor.streamlit.app/)
 
 ## Method summary
 
